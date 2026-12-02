@@ -96,8 +96,8 @@ Replaced wildcard dependency ranges for MAD Auth, Insights, Navigation, and Toas
 Published packages will use version-bounded ranges based on the matching workspace package versions,
 avoiding unrestricted resolution to the latest release.
 
-Going forward, MAD package versions will follow this convention: major for Expo changes, minor for
-updates or breaking changes, and patch for bug fixes and small changes.
+MAD package versions currently follows this convention: major for Expo changes, minor for updates or
+breaking changes, and patch for bug fixes and small changes.
 
 <!-- latest changes and instructions with respect to workspace versions -->
 

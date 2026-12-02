@@ -11,5 +11,8 @@ such as scanning tags on Equinor facilities, but can also be used to scan other 
 
 ### Features
 
--   Text highlighting
--   Selecting highlighted text
+- Text highlighting
+- Selecting highlighted text
+
+Note - MAD package versions currently follows this convention: major for Expo changes, minor for
+updates or breaking changes, and patch for bug fixes and small changes.
