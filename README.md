@@ -90,6 +90,17 @@ Pull requests into main should as a rule of thumb ALWAYS contain a changeset (se
 yarn changeset
 ```
 
+<!-- latest changes and instructions with respect to workspace versions -->
+
+Replaced wildcard dependency ranges for MAD Auth, Insights, Navigation, and Toast with workspace:~.
+Published packages will use version-bounded ranges based on the matching workspace package versions,
+avoiding unrestricted resolution to the latest release.
+
+Going forward, MAD package versions will follow this convention: major for Expo changes, minor for
+updates or breaking changes, and patch for bug fixes and small changes.
+
+<!-- latest changes and instructions with respect to workspace versions -->
+
 and follow the prompts. This way, changelogs and version bumps are automatically handled. Also note
 that we use
 [semantic](https://gist.githubusercontent.com/joshbuchea/6f47e86d2510bce28f8e7f42ae84c716/raw/e75b1b9536ee5ee82e2ec0ba8948d8f8238488c3/semantic-commit-messages.md)
