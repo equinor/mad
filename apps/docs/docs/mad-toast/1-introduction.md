@@ -10,6 +10,9 @@ a queueing system for toasts.
 
 ### Features
 
--   EDS styling
--   Toast queues
--   Simplified API
+- EDS styling
+- Toast queues
+- Simplified API
+
+Note - MAD package versions currently follows this convention: major for Expo changes, minor for
+updates or breaking changes, and patch for bug fixes and small changes.
