@@ -1,4 +1,10 @@
-import { AuthRequest, exchangeCodeAsync, refreshAsync, TokenResponse } from "expo-auth-session";
+import {
+    AuthRequest,
+    exchangeCodeAsync,
+    refreshAsync,
+    TokenError,
+    TokenResponse,
+} from "expo-auth-session";
 import * as auth from "../src/Expo-AuthSession/authenticationHandler/auth";
 import * as authenticationHandler from "../src/Expo-AuthSession/authenticationHandler";
 import * as authStore from "../src/Expo-AuthSession/store/authStore";
@@ -25,6 +31,7 @@ jest.mock("expo-auth-session", () => ({
         refreshToken: "interactive-refresh-token",
     }),
     refreshAsync: jest.fn(),
+    TokenError: jest.requireActual("expo-auth-session").TokenError,
     TokenResponse: { isTokenFresh: jest.fn() },
 }));
 
@@ -41,6 +48,17 @@ const MockedAuthRequest = jest.mocked(AuthRequest);
 const mockedExchangeCodeAsync = jest.mocked(exchangeCodeAsync);
 const mockedRefreshAsync = jest.mocked(refreshAsync);
 const mockedIsTokenFresh = TokenResponse.isTokenFresh as jest.Mock;
+
+const invalidGrantError = () => new TokenError({ error: "invalid_grant" });
+const transientRefreshErrors: [string, () => Error][] = [
+    ["a network failure", () => new TypeError("Network request failed")],
+    ["a non-JSON server response", () => new SyntaxError("JSON Parse error")],
+    ["an Azure AD server_error", () => new TokenError({ error: "server_error" })],
+    [
+        "an Azure AD temporarily_unavailable error",
+        () => new TokenError({ error: "temporarily_unavailable" }),
+    ],
+];
 
 beforeEach(() => {
     jest.clearAllMocks();
@@ -76,6 +94,34 @@ describe("authenticateSilently with an expired access token", () => {
 
         expect(mockedTokenRefresh).toHaveBeenCalledTimes(1);
         expect(MockedAuthRequest).not.toHaveBeenCalled();
+        expect(result).toBeNull();
+    });
+
+    it.each(transientRefreshErrors)("keeps the refresh token after %s", async (_, createError) => {
+        store.getToken.mockReturnValue({
+            accessToken: "stale",
+            refreshToken: "refresh-token",
+        } as TokenResponse);
+        store.getRefreshToken.mockReturnValue("refresh-token");
+        mockedTokenRefresh.mockRejectedValue(createError());
+
+        const result = await auth.authenticateSilently(["scope"]);
+
+        expect(store.resetRefreshToken).not.toHaveBeenCalled();
+        expect(result).toBeNull();
+    });
+
+    it("clears the refresh token when Azure AD rejects it with invalid_grant", async () => {
+        store.getToken.mockReturnValue({
+            accessToken: "stale",
+            refreshToken: "refresh-token",
+        } as TokenResponse);
+        store.getRefreshToken.mockReturnValue("refresh-token");
+        mockedTokenRefresh.mockRejectedValue(invalidGrantError());
+
+        const result = await auth.authenticateSilently(["scope"]);
+
+        expect(store.resetRefreshToken).toHaveBeenCalledTimes(1);
         expect(result).toBeNull();
     });
 
@@ -128,7 +174,7 @@ describe("authenticateSilently with only a corrupted refresh token", () => {
     it("returns null without opening interactive auth", async () => {
         store.getToken.mockReturnValue(undefined);
         store.getRefreshToken.mockReturnValue("CORRUPTED TOKEN");
-        mockedRefreshAsync.mockRejectedValue(new Error("invalid refresh token"));
+        mockedRefreshAsync.mockRejectedValue(invalidGrantError());
 
         const result = await auth.authenticateSilently(["api://mock/scope"]);
 
@@ -141,12 +187,23 @@ describe("authenticateSilently with only a corrupted refresh token", () => {
         expect(result).toBeNull();
     });
 
+    it.each(transientRefreshErrors)("keeps the refresh token after %s", async (_, createError) => {
+        store.getToken.mockReturnValue(undefined);
+        store.getRefreshToken.mockReturnValue("refresh-token");
+        mockedRefreshAsync.mockRejectedValue(createError());
+
+        const result = await auth.authenticateSilently(["scope"]);
+
+        expect(store.resetRefreshToken).not.toHaveBeenCalled();
+        expect(result).toBeNull();
+    });
+
     it("does not clear a newer refresh token after an older refresh fails", async () => {
         store.getToken.mockReturnValue(undefined);
         store.getRefreshToken
             .mockReturnValueOnce("CORRUPTED TOKEN")
             .mockReturnValueOnce("new-refresh-token");
-        mockedRefreshAsync.mockRejectedValue(new Error("invalid refresh token"));
+        mockedRefreshAsync.mockRejectedValue(invalidGrantError());
 
         const result = await auth.authenticateSilently(["api://mock/scope"]);
 
@@ -255,7 +312,7 @@ describe("authenticate", () => {
     it("falls back to correctly scoped interactive auth for a corrupted refresh token", async () => {
         store.getToken.mockReturnValue(undefined);
         store.getRefreshToken.mockReturnValue("CORRUPTED TOKEN");
-        mockedRefreshAsync.mockRejectedValue(new Error("invalid refresh token"));
+        mockedRefreshAsync.mockRejectedValue(invalidGrantError());
 
         const result = await authenticationHandler.authenticate(["api://mock/scope"]);
 
