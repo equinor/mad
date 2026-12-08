@@ -77,9 +77,9 @@
         "ios": "npx expo run:ios",
         "lint": "tsc --noEmit && eslint .",
         "start": "npx expo start --dev-client",
-        "use:dev": "sed -i \"s/currentEnvironment: \".*\"/currentEnvironment: \\\"dev\\\",/g\" mad.config.ts",
-        "use:prod": "sed -i \"s/currentEnvironment: \".*\"/currentEnvironment: \\\"prod\\\",/g\" mad.config.ts",
-        "use:test": "sed -i \"s/currentEnvironment: \".*\"/currentEnvironment: \\\"test\\\",/g\" mad.config.ts",
+        "use:dev": "sed -i.bak -E 's/currentEnvironment: \"[a-z]+\"/currentEnvironment: \"dev\"/' mad.config.ts && rm mad.config.ts.bak",
+        "use:prod": "sed -i.bak -E 's/currentEnvironment: \"[a-z]+\"/currentEnvironment: \"prod\"/' mad.config.ts && rm mad.config.ts.bak",
+        "use:test": "sed -i.bak -E 's/currentEnvironment: \"[a-z]+\"/currentEnvironment: \"test\"/' mad.config.ts && rm mad.config.ts.bak",
         "web": "npx expo start --web"
     }
 }
