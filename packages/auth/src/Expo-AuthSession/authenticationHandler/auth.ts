@@ -4,6 +4,7 @@ import {
     DiscoveryDocument,
     exchangeCodeAsync,
     refreshAsync,
+    TokenError,
     TokenResponse,
 } from "expo-auth-session";
 import {
@@ -46,8 +47,17 @@ export function authenticationClientExists(): boolean {
     return !!getConfig() && !!getDiscovery();
 }
 
-const resetRefreshTokenIfCurrent = (failedRefreshToken?: string) => {
-    if (failedRefreshToken && getRefreshToken() === failedRefreshToken) {
+// Only Azure AD rejecting the refresh token (invalid_grant) means it is unusable.
+// Network failures and transient server errors must keep it for the next attempt.
+const isRefreshTokenRejected = (error: unknown) =>
+    error instanceof TokenError && error.code === "invalid_grant";
+
+const resetRefreshTokenIfRejected = (error: unknown, failedRefreshToken?: string) => {
+    if (
+        isRefreshTokenRejected(error) &&
+        failedRefreshToken &&
+        getRefreshToken() === failedRefreshToken
+    ) {
         resetRefreshToken();
     }
 };
@@ -182,9 +192,8 @@ export const authenticateSilently = async (
                     accessToken: newToken.accessToken,
                 };
             }
-        } catch {
-            // Refresh token expired or invalid.
-            resetRefreshTokenIfCurrent(token.refreshToken);
+        } catch (error) {
+            resetRefreshTokenIfRejected(error, token.refreshToken);
         }
         return null;
     } else {
@@ -210,8 +219,8 @@ export const authenticateSilently = async (
                         accessToken: refreshed.accessToken,
                     };
                 }
-            } catch {
-                resetRefreshTokenIfCurrent(refreshToken);
+            } catch (error) {
+                resetRefreshTokenIfRejected(error, refreshToken);
                 return null;
             }
         }
