@@ -1,1 +1,7 @@
 node_modules
+**/node_modules
+**/.turbo
+**/.expo
+**/dist
+apps/chronicles/ios
+apps/chronicles/android

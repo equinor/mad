@@ -1,14 +1,16 @@
-ARG NODE_VERSION=18.18.0
+ARG NODE_VERSION=20
 
 # Alpine image
 FROM node:${NODE_VERSION}-alpine AS alpine
 RUN apk update
 RUN apk add --no-cache libc6-compat git openssh bash
 
-# Setup yarn and turbo on the alpine base
-FROM alpine as base
-RUN yarn global add turbo
-RUN yarn config set store-dir ~/.yarn-store
+# Setup yarn (version from package.json "packageManager", via corepack) and turbo on the alpine base
+FROM alpine AS base
+ARG TURBO_VERSION=2.11.14
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN rm -f /usr/local/bin/yarn /usr/local/bin/yarnpkg && corepack enable
+RUN npm install -g turbo@${TURBO_VERSION}
 
 # Prune projects
 FROM base AS pruner
@@ -29,11 +31,12 @@ COPY --from=pruner /app/out/yarn.lock ./yarn.lock
 COPY --from=pruner /app/out/json/ .
 
 # First install the dependencies (as they change less often)
-RUN yarn install --network-concurrency 1 --frozen-lockfile
+RUN yarn install --immutable
 
 # Copy source code of isolated subworkspace
 COPY --from=pruner /app/out/full/ .
-RUN turbo build
+# Only build the workspace packages the app depends on (the app's own build runs iOS prebuild)
+RUN turbo build --filter=${PROJECT}^...
 RUN turbo use:${TARGET_ENVIRONMENTS} --filter=${PROJECT}
 RUN turbo docker --filter=${PROJECT}
 RUN rm -rf ./**/*/src
