@@ -58,43 +58,51 @@ export const WhatsNewScreen = () => {
         navigate();
     }
 
-    if (!release) {
-        return (
-            <View style={styles.spinnerContainer}>
-                <CircularProgress />
-            </View>
-        );
-    }
-
+    // Keep a persistent root view: swapping the root element while the native screen is still
+    // resizing (e.g. during the push transition) leaves the new subtree with a stale layout,
+    // pushing the footer off-screen.
     return (
-        <View style={styles.container}>
-            <ScrollView style={styles.scrollView}>
-                <Cell style={styles.scrollContainer}>
-                    <Typography style={styles.versionHeader}>{release.version}</Typography>
-                    <Typography style={styles.subtitleHeader}>
-                        {getShortDate(new Date(release.releaseDate))}
-                    </Typography>
-                    <ChangeLog release={release} />
-                </Cell>
-            </ScrollView>
-            <View style={[styles.footer, { paddingBottom: bottomInset }]}>
-                <Button
-                    title="OK"
-                    onPress={() => {
-                        if (!demoMode.isEnabled)
-                            releaseNotesVersion.setLastDisplayedReleaseNotesVersion(appVersion);
-                        navigate();
-                    }}
-                    style={{ width: 81 }}
-                />
-            </View>
+        <View style={styles.root}>
+            {release ? (
+                <View style={styles.container}>
+                    <ScrollView style={styles.scrollView}>
+                        <Cell style={styles.scrollContainer}>
+                            <Typography style={styles.versionHeader}>{release.version}</Typography>
+                            <Typography style={styles.subtitleHeader}>
+                                {getShortDate(new Date(release.releaseDate))}
+                            </Typography>
+                            <ChangeLog release={release} />
+                        </Cell>
+                    </ScrollView>
+                    <View style={[styles.footer, { paddingBottom: bottomInset }]}>
+                        <Button
+                            title="OK"
+                            onPress={() => {
+                                if (!demoMode.isEnabled)
+                                    releaseNotesVersion.setLastDisplayedReleaseNotesVersion(
+                                        appVersion,
+                                    );
+                                navigate();
+                            }}
+                            style={{ width: 81 }}
+                        />
+                    </View>
+                </View>
+            ) : (
+                <View style={styles.spinnerContainer}>
+                    <CircularProgress />
+                </View>
+            )}
         </View>
     );
 };
 
 const whatsNewStyles = EDSStyleSheet.create(theme => ({
+    root: {
+        flex: 1,
+    },
     spinnerContainer: {
-        height: "100%",
+        flex: 1,
         justifyContent: "center",
         alignItems: "center",
     },
