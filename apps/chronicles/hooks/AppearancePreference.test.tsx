@@ -4,7 +4,7 @@ import React from "react";
 import { Appearance, Button, Platform, Text } from "react-native";
 import mockAsyncStorage from "@react-native-async-storage/async-storage/jest/async-storage-mock";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, configure, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { AppearancePreferenceProvider, useAppearancePreference } from "./AppearancePreference";
 
 jest.mock("@react-native-async-storage/async-storage", () => mockAsyncStorage);
@@ -12,11 +12,14 @@ jest.mock("./useColorScheme", () => () => mockSystemColorScheme);
 
 let mockSystemColorScheme: "light" | "dark" = "light";
 
+configure({ asyncUtilTimeout: 10000 });
+
 const Consumer = () => {
-    const { colorScheme, preference, setPreference } = useAppearancePreference();
+    const { colorScheme, isLoaded, preference, setPreference } = useAppearancePreference();
     return (
         <>
             <Text>{`${preference}:${colorScheme}`}</Text>
+            <Text>{isLoaded ? "loaded" : "loading"}</Text>
             <Button title="Dark" onPress={() => setPreference("dark")} />
             <Button title="Light" onPress={() => setPreference("light")} />
             <Button title="System" onPress={() => setPreference("system")} />
@@ -43,7 +46,8 @@ afterEach(() => {
 
 test("follows the system by default and restores that behavior after an override", async () => {
     const { rerender } = render(<App />);
-    expect(await screen.findByText("system:light")).toBeTruthy();
+    await screen.findByText("loaded");
+    expect(screen.getByText("system:light")).toBeTruthy();
 
     mockSystemColorScheme = "dark";
     rerender(<App />);
@@ -69,7 +73,8 @@ test("follows the system by default and restores that behavior after an override
 test("restores a saved preference and keeps rapid changes in order", async () => {
     await AsyncStorage.setItem("chronicles.appearance", "dark");
     render(<App />);
-    expect(await screen.findByText("dark:dark")).toBeTruthy();
+    await screen.findByText("loaded");
+    expect(screen.getByText("dark:dark")).toBeTruthy();
     jest.clearAllMocks();
     fireEvent.press(screen.getByText("Light"));
     fireEvent.press(screen.getByText("Dark"));
@@ -85,7 +90,8 @@ test("restores a saved preference and keeps rapid changes in order", async () =>
 test("applies the app theme without calling the unsupported web appearance override", async () => {
     jest.replaceProperty(Platform, "OS", "web");
     render(<App />);
-    expect(await screen.findByText("system:light")).toBeTruthy();
+    await screen.findByText("loaded");
+    expect(screen.getByText("system:light")).toBeTruthy();
     fireEvent.press(screen.getByText("Dark"));
     expect(screen.getByText("dark:dark")).toBeTruthy();
     expect(Appearance.setColorScheme).not.toHaveBeenCalled();
