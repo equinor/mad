@@ -14,6 +14,7 @@ import {
 import { useDemoMode } from "../../../store/demo-mode";
 import { fetchReleaseNotes } from "./fetchReleaseNotes";
 import { ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getShortDate } from "../../../utils/dateUtils";
 import { useScreenTitleFromDictionary } from "../../../hooks/useScreenTitleFromDictionary";
 import { useNavigateFromWhatsNewScreen } from "../../../hooks/useNavigateFromWhatsNewScreen";
@@ -32,6 +33,7 @@ export const WhatsNewScreen = () => {
     const isFocused = useIsFocused();
     const demoMode = useDemoMode();
     const appVersion = useAppVersion();
+    const { bottom: bottomInset } = useSafeAreaInsets();
     const [release, setRelease] = useState<Release | null>(null);
     const [error, setError] = useState("");
     const [isFetching, setIsFetching] = useState(true);
@@ -66,7 +68,7 @@ export const WhatsNewScreen = () => {
 
     return (
         <View style={styles.container}>
-            <ScrollView>
+            <ScrollView style={styles.scrollView}>
                 <Cell style={styles.scrollContainer}>
                     <Typography style={styles.versionHeader}>{release.version}</Typography>
                     <Typography style={styles.subtitleHeader}>
@@ -74,18 +76,18 @@ export const WhatsNewScreen = () => {
                     </Typography>
                     <ChangeLog release={release} />
                 </Cell>
-                <View style={styles.footer}>
-                    <Button
-                        title="OK"
-                        onPress={() => {
-                            if (!demoMode.isEnabled)
-                                releaseNotesVersion.setLastDisplayedReleaseNotesVersion(appVersion);
-                            navigate();
-                        }}
-                        style={{ width: 81 }}
-                    />
-                </View>
             </ScrollView>
+            <View style={[styles.footer, { paddingBottom: bottomInset }]}>
+                <Button
+                    title="OK"
+                    onPress={() => {
+                        if (!demoMode.isEnabled)
+                            releaseNotesVersion.setLastDisplayedReleaseNotesVersion(appVersion);
+                        navigate();
+                    }}
+                    style={{ width: 81 }}
+                />
+            </View>
         </View>
     );
 };
@@ -99,6 +101,9 @@ const whatsNewStyles = EDSStyleSheet.create(theme => ({
     container: {
         flex: 1,
         paddingTop: theme.geometry.dimension.cell.minHeight,
+    },
+    scrollView: {
+        flex: 1,
     },
     scrollContainer: {
         justifyContent: "center",
