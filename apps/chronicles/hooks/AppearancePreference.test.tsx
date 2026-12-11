@@ -4,15 +4,13 @@ import React from "react";
 import { Appearance, Button, Platform, Text } from "react-native";
 import mockAsyncStorage from "@react-native-async-storage/async-storage/jest/async-storage-mock";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { act, configure, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AppearancePreferenceProvider, useAppearancePreference } from "./AppearancePreference";
 
 jest.mock("@react-native-async-storage/async-storage", () => mockAsyncStorage);
 jest.mock("./useColorScheme", () => () => mockSystemColorScheme);
 
 let mockSystemColorScheme: "light" | "dark" = "light";
-
-configure({ asyncUtilTimeout: 10000 });
 
 const Consumer = () => {
     const { colorScheme, isLoaded, preference, setPreference } = useAppearancePreference();
@@ -45,52 +43,61 @@ afterEach(() => {
 });
 
 test("follows the system by default and restores that behavior after an override", async () => {
-    const { rerender } = render(<App />);
-    await screen.findByText("loaded");
+    const app = render(<App />);
+    await act(async () => {
+        await Promise.resolve();
+    });
+    expect(screen.getByText("loaded")).toBeTruthy();
     expect(screen.getByText("system:light")).toBeTruthy();
 
     mockSystemColorScheme = "dark";
-    rerender(<App />);
+    app.rerender(<App />);
     expect(screen.getByText("system:dark")).toBeTruthy();
 
-    fireEvent.press(screen.getByText("Dark"));
+    await act(async () => {
+        fireEvent.press(screen.getByText("Dark"));
+        await Promise.resolve();
+    });
     expect(screen.getByText("dark:dark")).toBeTruthy();
-    await waitFor(() =>
-        expect(AsyncStorage.setItem).toHaveBeenCalledWith("chronicles.appearance", "dark"),
-    );
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith("chronicles.appearance", "dark");
     expect(Appearance.setColorScheme).toHaveBeenCalledWith("dark");
 
     mockSystemColorScheme = "dark";
-    fireEvent.press(screen.getByText("System"));
-    rerender(<App />);
+    await act(async () => {
+        fireEvent.press(screen.getByText("System"));
+        await Promise.resolve();
+    });
     expect(screen.getByText("system:dark")).toBeTruthy();
-    await waitFor(() =>
-        expect(AsyncStorage.setItem).toHaveBeenLastCalledWith("chronicles.appearance", "system"),
-    );
+    expect(AsyncStorage.setItem).toHaveBeenLastCalledWith("chronicles.appearance", "system");
     expect(Appearance.setColorScheme).toHaveBeenLastCalledWith("unspecified");
 });
 
 test("restores a saved preference and keeps rapid changes in order", async () => {
     await AsyncStorage.setItem("chronicles.appearance", "dark");
     render(<App />);
-    await screen.findByText("loaded");
+    await act(async () => {
+        await Promise.resolve();
+    });
+    expect(screen.getByText("loaded")).toBeTruthy();
     expect(screen.getByText("dark:dark")).toBeTruthy();
     jest.clearAllMocks();
-    fireEvent.press(screen.getByText("Light"));
-    fireEvent.press(screen.getByText("Dark"));
-    await waitFor(() => expect(AsyncStorage.setItem).toHaveBeenCalledTimes(2));
-    await waitFor(() =>
-        expect(AsyncStorage.setItem).toHaveBeenLastCalledWith("chronicles.appearance", "dark"),
-    );
-    await waitFor(async () =>
-        expect(await AsyncStorage.getItem("chronicles.appearance")).toBe("dark"),
-    );
+    await act(async () => {
+        fireEvent.press(screen.getByText("Light"));
+        fireEvent.press(screen.getByText("Dark"));
+        await Promise.resolve();
+    });
+    expect(AsyncStorage.setItem).toHaveBeenCalledTimes(2);
+    expect(AsyncStorage.setItem).toHaveBeenLastCalledWith("chronicles.appearance", "dark");
+    expect(await AsyncStorage.getItem("chronicles.appearance")).toBe("dark");
 });
 
 test("applies the app theme without calling the unsupported web appearance override", async () => {
     jest.replaceProperty(Platform, "OS", "web");
     render(<App />);
-    await screen.findByText("loaded");
+    await act(async () => {
+        await Promise.resolve();
+    });
+    expect(screen.getByText("loaded")).toBeTruthy();
     expect(screen.getByText("system:light")).toBeTruthy();
     fireEvent.press(screen.getByText("Dark"));
     expect(screen.getByText("dark:dark")).toBeTruthy();
