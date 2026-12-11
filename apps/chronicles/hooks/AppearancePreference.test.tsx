@@ -1,3 +1,5 @@
+/// <reference types="jest" />
+
 import React from "react";
 import { Appearance, Button, Platform, Text } from "react-native";
 import mockAsyncStorage from "@react-native-async-storage/async-storage/jest/async-storage-mock";
