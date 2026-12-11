@@ -78,10 +78,18 @@
         "docker": "npx expo export -p web",
         "ios": "npx expo run:ios",
         "lint": "tsc --noEmit && eslint .",
+        "test": "jest --runInBand",
         "start": "npx expo start --dev-client",
         "use:dev": "sed -i.bak -E 's/currentEnvironment: \"[a-z]+\"/currentEnvironment: \"dev\"/' mad.config.ts && rm mad.config.ts.bak",
         "use:prod": "sed -i.bak -E 's/currentEnvironment: \"[a-z]+\"/currentEnvironment: \"prod\"/' mad.config.ts && rm mad.config.ts.bak",
         "use:test": "sed -i.bak -E 's/currentEnvironment: \"[a-z]+\"/currentEnvironment: \"test\"/' mad.config.ts && rm mad.config.ts.bak",
         "web": "npx expo start --web"
+    },
+    "jest": {
+        "preset": "jest-expo",
+        "testPathIgnorePatterns": [
+            "/node_modules/",
+            "/e2e/"
+        ]
     }
 }

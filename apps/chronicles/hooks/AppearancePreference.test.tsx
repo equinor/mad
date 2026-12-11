@@ -4,7 +4,7 @@ import React from "react";
 import { Appearance, Button, Platform, Text } from "react-native";
 import mockAsyncStorage from "@react-native-async-storage/async-storage/jest/async-storage-mock";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { AppearancePreferenceProvider, useAppearancePreference } from "./AppearancePreference";
 
 jest.mock("@react-native-async-storage/async-storage", () => mockAsyncStorage);
@@ -89,4 +89,22 @@ test("applies the app theme without calling the unsupported web appearance overr
     fireEvent.press(screen.getByText("Dark"));
     expect(screen.getByText("dark:dark")).toBeTruthy();
     expect(Appearance.setColorScheme).not.toHaveBeenCalled();
+});
+
+test("does not overwrite a new choice with a delayed saved preference", async () => {
+    let resolveRead: (value: string | null) => void = () => undefined;
+    jest.mocked(AsyncStorage.getItem).mockImplementationOnce(
+        () =>
+            new Promise(resolve => {
+                resolveRead = resolve;
+            }),
+    );
+    render(<App />);
+    expect(screen.getByText("system:light")).toBeTruthy();
+    fireEvent.press(screen.getByText("Light"));
+    await act(async () => {
+        resolveRead("dark");
+        await Promise.resolve();
+    });
+    expect(screen.getByText("light:light")).toBeTruthy();
 });

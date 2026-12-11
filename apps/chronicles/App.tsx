@@ -18,7 +18,16 @@ import { StatusBar } from "react-native";
 import * as APP from "./app.json";
 
 export default function App() {
-    const isLoadingComplete = useCachedResources();
+    return (
+        <AppearancePreferenceProvider>
+            <AppContent />
+        </AppearancePreferenceProvider>
+    );
+}
+
+const AppContent = () => {
+    const { isLoaded } = useAppearancePreference();
+    const isLoadingComplete = useCachedResources(isLoaded);
 
     const breakpoint = useBreakpoint();
     const deviceType = useMemo(() => {
@@ -35,18 +44,16 @@ export default function App() {
         addTelemetryInitializer(appVersionEnvelope);
     }, []);
 
-    if (!isLoadingComplete) {
+    if (!isLoadingComplete || !isLoaded) {
         return null;
     } else {
         return (
             <SafeAreaProvider>
-                <AppearancePreferenceProvider>
-                    <ThemedApp deviceType={deviceType} />
-                </AppearancePreferenceProvider>
+                <ThemedApp deviceType={deviceType} />
             </SafeAreaProvider>
         );
     }
-}
+};
 
 const ThemedApp = ({ deviceType }: { deviceType: "phone" | "tablet" }) => {
     const { colorScheme } = useAppearancePreference();

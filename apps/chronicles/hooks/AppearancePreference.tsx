@@ -8,6 +8,7 @@ type AppearancePreference = "system" | "light" | "dark";
 type AppearanceContextValue = {
     preference: AppearancePreference;
     colorScheme: "light" | "dark";
+    isLoaded: boolean;
     setPreference: (preference: AppearancePreference) => void;
 };
 
@@ -18,13 +19,14 @@ export const AppearancePreferenceProvider = ({ children }: React.PropsWithChildr
     const systemColorScheme = useColorScheme();
     const [preference, setPreferenceState] = useState<AppearancePreference>("system");
     const [loaded, setLoaded] = useState(false);
+    const changed = useRef(false);
     const pendingWrite = useRef(Promise.resolve());
 
     useEffect(() => {
         let mounted = true;
         AsyncStorage.getItem(STORAGE_KEY)
             .then(value => {
-                if (!mounted || value === null) return;
+                if (!mounted || changed.current || value === null) return;
                 if (value === "system" || value === "light" || value === "dark") {
                     setPreferenceState(value);
                 } else {
@@ -49,6 +51,7 @@ export const AppearancePreferenceProvider = ({ children }: React.PropsWithChildr
     }, [loaded, preference]);
 
     const setPreference = useCallback((value: AppearancePreference) => {
+        changed.current = true;
         setPreferenceState(value);
         pendingWrite.current = pendingWrite.current
             .then(() => AsyncStorage.setItem(STORAGE_KEY, value))
@@ -57,12 +60,11 @@ export const AppearancePreferenceProvider = ({ children }: React.PropsWithChildr
             );
     }, []);
 
-    if (!loaded) return null;
-
     return (
         <AppearanceContext.Provider
             value={{
                 preference,
+                isLoaded: loaded,
                 colorScheme:
                     preference === "system"
                         ? systemColorScheme === "dark"
