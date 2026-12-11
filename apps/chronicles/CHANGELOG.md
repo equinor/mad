@@ -1,5 +1,14 @@
 # @equinor/mad-chronicles
 
+## 1.7.6
+
+### Patch Changes
+
+- f9c0e95: Fix the web Docker build for Radix (Node 20 and Yarn 4), and make the `use:*` environment
+  scripts work on macOS and Linux.
+- Updated dependencies [0974385]
+    - @equinor/mad-auth@0.8.4
+
 ## 1.7.5
 
 ### Patch Changes
