@@ -51,8 +51,10 @@
         "@config-plugins/detox": "^8.0.0",
         "@equinor/eslint-config-mad": "workspace:~",
         "@react-native/jest-preset": "~0.86.3",
+        "@testing-library/react-native": "^12.3.0",
         "@types/babel__core": "~7.20.5",
         "@types/eslint": "~9.6.1",
+        "@types/jest": "^29.5.14",
         "@types/react": "~19.2.10",
         "@types/react-dom": "~19.2.0",
         "@types/react-native-web": "~0.19.2",
@@ -76,10 +78,19 @@
         "docker": "npx expo export -p web",
         "ios": "npx expo run:ios",
         "lint": "tsc --noEmit && eslint .",
+        "test": "jest --runInBand",
         "start": "npx expo start --dev-client",
         "use:dev": "sed -i.bak -E 's/currentEnvironment: \"[a-z]+\"/currentEnvironment: \"dev\"/' mad.config.ts && rm mad.config.ts.bak",
         "use:prod": "sed -i.bak -E 's/currentEnvironment: \"[a-z]+\"/currentEnvironment: \"prod\"/' mad.config.ts && rm mad.config.ts.bak",
         "use:test": "sed -i.bak -E 's/currentEnvironment: \"[a-z]+\"/currentEnvironment: \"test\"/' mad.config.ts && rm mad.config.ts.bak",
         "web": "npx expo start --web"
+    },
+    "jest": {
+        "preset": "jest-expo",
+        "testTimeout": 30000,
+        "testPathIgnorePatterns": [
+            "/node_modules/",
+            "/e2e/"
+        ]
     }
 }
