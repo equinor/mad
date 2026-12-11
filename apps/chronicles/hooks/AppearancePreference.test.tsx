@@ -31,6 +31,13 @@ const App = () => (
     </AppearancePreferenceProvider>
 );
 
+// The first render loads React Native's lazily-required modules, which can take longer than a
+// test's timeout on a busy CI runner. Pay that one-off cost here instead of in the first test.
+beforeAll(async () => {
+    render(<App />).unmount();
+    await AsyncStorage.clear();
+}, 120000);
+
 beforeEach(async () => {
     await AsyncStorage.clear();
     jest.clearAllMocks();
