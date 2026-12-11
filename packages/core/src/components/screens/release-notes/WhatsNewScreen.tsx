@@ -84,7 +84,7 @@ export const WhatsNewScreen = () => {
                                     );
                                 navigate();
                             }}
-                            style={{ width: 81 }}
+                            style={{ minWidth: 81 }}
                         />
                     </View>
                 </View>
