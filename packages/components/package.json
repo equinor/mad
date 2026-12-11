@@ -24,7 +24,8 @@
         "react-native-reanimated": "4.5.1",
         "react-native-worklets": "0.10.1",
         "react-test-renderer": "^19.2.0",
-        "tsup": "^8.3.5"
+        "tsup": "^8.3.5",
+        "typescript": "~5.9.2"
     },
     "files": [
         "CODE_OF_CONDUCT.md",
