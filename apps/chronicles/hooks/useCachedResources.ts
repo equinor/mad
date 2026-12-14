@@ -2,7 +2,7 @@ import { useEDS } from "@equinor/mad-components";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 
-export default function useCachedResources() {
+export default function useCachedResources(appearanceLoaded: boolean) {
     const [isLoadingComplete, setLoadingComplete] = useState(false);
     const [hasLoadedEds] = useEDS();
 
@@ -23,8 +23,8 @@ export default function useCachedResources() {
     }, []);
 
     useEffect(() => {
-        if (isLoadingComplete && hasLoadedEds) void SplashScreen.hideAsync();
-    }, [isLoadingComplete, hasLoadedEds]);
+        if (isLoadingComplete && hasLoadedEds && appearanceLoaded) void SplashScreen.hideAsync();
+    }, [isLoadingComplete, hasLoadedEds, appearanceLoaded]);
 
     return isLoadingComplete;
 }

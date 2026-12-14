@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo } from "react";
 import useCachedResources from "./hooks/useCachedResources";
-import useColorScheme from "./hooks/useColorScheme";
+import {
+    AppearancePreferenceProvider,
+    useAppearancePreference,
+} from "./hooks/AppearancePreference";
 import { useBreakpoint, EDSProvider } from "@equinor/mad-components";
 import {
     Envelope,
@@ -15,8 +18,16 @@ import { StatusBar } from "react-native";
 import * as APP from "./app.json";
 
 export default function App() {
-    const isLoadingComplete = useCachedResources();
-    const colorScheme = useColorScheme();
+    return (
+        <AppearancePreferenceProvider>
+            <AppContent />
+        </AppearancePreferenceProvider>
+    );
+}
+
+const AppContent = () => {
+    const { isLoaded } = useAppearancePreference();
+    const isLoadingComplete = useCachedResources(isLoaded);
 
     const breakpoint = useBreakpoint();
     const deviceType = useMemo(() => {
@@ -33,18 +44,25 @@ export default function App() {
         addTelemetryInitializer(appVersionEnvelope);
     }, []);
 
-    if (!isLoadingComplete) {
+    if (!isLoadingComplete || !isLoaded) {
         return null;
     } else {
         return (
             <SafeAreaProvider>
-                <EDSProvider colorScheme={colorScheme} density={deviceType}>
-                    <ErrorBoundary>
-                        <Navigation colorScheme={colorScheme} />
-                        <StatusBar />
-                    </ErrorBoundary>
-                </EDSProvider>
+                <ThemedApp deviceType={deviceType} />
             </SafeAreaProvider>
         );
     }
-}
+};
+
+const ThemedApp = ({ deviceType }: { deviceType: "phone" | "tablet" }) => {
+    const { colorScheme } = useAppearancePreference();
+    return (
+        <EDSProvider colorScheme={colorScheme} density={deviceType}>
+            <ErrorBoundary>
+                <StatusBar barStyle={colorScheme === "dark" ? "light-content" : "dark-content"} />
+                <Navigation colorScheme={colorScheme} />
+            </ErrorBoundary>
+        </EDSProvider>
+    );
+};
