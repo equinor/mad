@@ -1,5 +1,12 @@
 # @equinor/mad-platform-docs
 
+## 0.7.10
+
+### Patch Changes
+
+- f5c0dc4: Note - MAD package versions currently follows this convention: major for Expo changes,
+  minor for
+
 ## 0.7.9
 
 ### Patch Changes
