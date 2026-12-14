@@ -1,5 +1,23 @@
 # @equinor/mad-core
 
+## 0.21.6
+
+### Patch Changes
+
+- efe55f3: Release notes: headings, links, inline code, tables and other markdown elements now use
+  theme colours, so they are readable in dark mode again (they were rendered with fixed light-theme
+  colours since the markdown library change).
+- efe55f3: What's new screen: the OK button is now in a fixed footer that respects the bottom safe
+  area, so it stays reachable with long release notes. Also fixed a layout bug where the screen
+  content kept a stale height after loading (and after rotating the device), pushing the footer
+  partly off-screen.
+
+    Demo mode now shows longer, more realistic sample release notes, so the What's new and Release
+    notes screens can be tested with content that overflows the screen.
+
+- Updated dependencies [0974385]
+    - @equinor/mad-auth@0.8.4
+
 ## 0.21.5
 
 ### Patch Changes
