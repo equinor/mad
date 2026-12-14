@@ -15,9 +15,7 @@ Changesets action reports that packages were published.
 
 ## Token ownership and rotation
 
-The npm account that owns the token and its expiry date are **not documented**. Confirm them with
-the release maintainers; the GitHub secret's last-updated date does not establish when the token
-was created or expires.
+The npm account is managed by Anjali Pandit (anjap@equinor.com).
 
 To rotate the token:
 
@@ -58,8 +56,3 @@ before changing the release process.
    newer releases have occurred.
 5. Inspect the new run, npm package versions, tags and docs deployment. A successful rerun alone
    does not establish that all previously skipped downstream actions occurred.
-
-For example, the [December 14, 2026 run](https://github.com/equinor/mad/actions/runs/49296098465)
-failed on a 404 response while publishing `@equinor/mad-auth`. Its logs also report a separate
-`pod install` failure because the runner's `.netrc` permissions were `0644` instead of `0600`.
-Investigate each error independently; token expiry was not confirmed.
