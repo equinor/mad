@@ -106,6 +106,8 @@ that we use
 [semantic](https://gist.githubusercontent.com/joshbuchea/6f47e86d2510bce28f8e7f42ae84c716/raw/e75b1b9536ee5ee82e2ec0ba8948d8f8238488c3/semantic-commit-messages.md)
 pull request titles. These are verified automatically during PR linting.
 
+For npm token rotation and release recovery, see the [release runbook](./.github/RELEASING.md).
+
 ### 🚧 Handling Deprecated Code
 
 When a piece of code is marked as deprecated, it means that it's not recommended for use and may be
